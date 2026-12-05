@@ -1,0 +1,129 @@
+{
+  "id": "it_access",
+  "name": "Production access request",
+  "version": "1.0.0",
+  "slots": [
+    {
+      "name": "justification",
+      "type": "string",
+      "question": "why you need access"
+    },
+    {
+      "name": "system",
+      "type": "string",
+      "question": "the system name",
+      "example": "payments-db"
+    },
+    {
+      "name": "environment",
+      "type": "enum",
+      "enum": [
+        "dev",
+        "staging",
+        "prod"
+      ],
+      "question": "which environment"
+    },
+    {
+      "name": "access_level",
+      "type": "enum",
+      "enum": [
+        "read",
+        "read_masked",
+        "write"
+      ],
+      "question": "which level"
+    },
+    {
+      "name": "employee_id",
+      "type": "user",
+      "question": "who needs it"
+    },
+    {
+      "name": "access_until",
+      "type": "date",
+      "question": "until when"
+    },
+    {
+      "name": "line_manager",
+      "type": "user",
+      "question": "your line manager"
+    },
+    {
+      "name": "mfa_required",
+      "type": "enum",
+      "required": false,
+      "default": "yes",
+      "enum": [
+        "yes",
+        "no"
+      ]
+    }
+  ],
+  "agents": [
+    {
+      "name": "policy",
+      "purpose": "entitlements matrix",
+      "mandatory": true,
+      "tools": [
+        "policy.check"
+      ]
+    },
+    {
+      "name": "iam",
+      "purpose": "resolve identity and existing access",
+      "mandatory": true,
+      "tools": [
+        "hr.traveller_profile"
+      ]
+    },
+    {
+      "name": "security",
+      "purpose": "tier-0 checks and four-eyes",
+      "requires": [
+        "system"
+      ],
+      "weight": 0.8
+    },
+    {
+      "name": "asset",
+      "purpose": "system owner and classification",
+      "requires": [
+        "system"
+      ],
+      "weight": 0.6,
+      "tools": [
+        "docs.render"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "package": "travelops.iam",
+      "point": "intake"
+    },
+    {
+      "package": "travelops.mcp",
+      "point": "mcp"
+    },
+    {
+      "package": "travelops.admin",
+      "point": "admin"
+    }
+  ],
+  "approval_chain": [
+    {
+      "role": "manager"
+    },
+    {
+      "role": "security",
+      "when": "prod"
+    }
+  ],
+  "defaults_disclosed": {
+    "mfa_required": "yes"
+  },
+  "notes": [
+    "no money slot: spend policy is not attached"
+  ]
+}

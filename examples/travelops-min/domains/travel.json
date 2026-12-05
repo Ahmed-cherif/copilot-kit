@@ -1,0 +1,199 @@
+{
+  "id": "travel",
+  "name": "Corporate travel & mission orders",
+  "version": "1.0.0",
+  "slots": [
+    {
+      "name": "purpose",
+      "type": "string",
+      "question": "the business purpose"
+    },
+    {
+      "name": "destination",
+      "type": "string",
+      "question": "the destination city and country",
+      "example": "Paris, France"
+    },
+    {
+      "name": "start_date",
+      "type": "date",
+      "question": "the departure date"
+    },
+    {
+      "name": "end_date",
+      "type": "date",
+      "question": "the return date"
+    },
+    {
+      "name": "origin",
+      "type": "string",
+      "question": "the city you leave from",
+      "default": "Tunis"
+    },
+    {
+      "name": "cost_centre",
+      "type": "string",
+      "question": "the cost centre to charge"
+    },
+    {
+      "name": "traveller_id",
+      "type": "user",
+      "question": "who is travelling"
+    },
+    {
+      "name": "budget_ceiling",
+      "type": "money",
+      "question": "the maximum total budget",
+      "example": "2500 TND"
+    },
+    {
+      "name": "cabin_class",
+      "type": "enum",
+      "required": false,
+      "default": "economy",
+      "enum": [
+        "economy",
+        "business"
+      ]
+    },
+    {
+      "name": "advance_needed",
+      "type": "enum",
+      "required": false,
+      "default": "no",
+      "enum": [
+        "yes",
+        "no"
+      ]
+    }
+  ],
+  "agents": [
+    {
+      "name": "policy",
+      "purpose": "check travel policy",
+      "mandatory": true,
+      "weight": 1.0,
+      "tools": [
+        "policy.check"
+      ]
+    },
+    {
+      "name": "budget",
+      "purpose": "estimate cost",
+      "mandatory": true,
+      "weight": 0.8,
+      "tools": [
+        "fx.rate",
+        "erp.cost_centre"
+      ]
+    },
+    {
+      "name": "flights",
+      "purpose": "find flights",
+      "mandatory": true,
+      "weight": 1.4,
+      "tools": [
+        "flights.search"
+      ]
+    },
+    {
+      "name": "hotel",
+      "purpose": "find hotels",
+      "mandatory": true,
+      "weight": 1.2,
+      "tools": [
+        "hotels.search"
+      ]
+    },
+    {
+      "name": "risk",
+      "purpose": "country risk",
+      "requires": [
+        "destination"
+      ],
+      "weight": 0.6,
+      "tools": [
+        "risk.country"
+      ]
+    },
+    {
+      "name": "visa",
+      "purpose": "visa requirements",
+      "requires": [
+        "destination"
+      ],
+      "weight": 0.6,
+      "tools": [
+        "visa.check"
+      ]
+    },
+    {
+      "name": "itinerary",
+      "purpose": "day-by-day plan",
+      "requires": [
+        "start_date",
+        "end_date"
+      ],
+      "weight": 0.9
+    },
+    {
+      "name": "expense",
+      "purpose": "expense forecast",
+      "requires": [
+        "budget_ceiling"
+      ],
+      "weight": 0.7,
+      "tools": [
+        "erp.cost_centre"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "package": "travelops.intake",
+      "point": "intake"
+    },
+    {
+      "package": "travelops.mcp",
+      "point": "mcp"
+    },
+    {
+      "package": "travelops.sql",
+      "point": "sql"
+    },
+    {
+      "package": "travelops.spend",
+      "point": "spend"
+    }
+  ],
+  "approval_chain": [
+    {
+      "role": "manager"
+    },
+    {
+      "role": "finance",
+      "above_tnd": 10000
+    },
+    {
+      "role": "security",
+      "when": "risk_high"
+    }
+  ],
+  "defaults_disclosed": {
+    "cabin_class": "economy",
+    "advance_needed": "no"
+  },
+  "metrics": [
+    {
+      "name": "pending_validations",
+      "question": "requests waiting for me",
+      "sql": "select count(*) from requests where tenant_id = $1",
+      "columns": [
+        "count"
+      ]
+    }
+  ],
+  "notes": [
+    "Tunisian per-diem and visa tables live in policy/data.json"
+  ]
+}

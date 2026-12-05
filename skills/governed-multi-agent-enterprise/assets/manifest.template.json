@@ -1,0 +1,50 @@
+{
+  "id": "it_access",
+  "name": "Production access request",
+  "version": "1.0.0",
+  "description": "One sentence: who asks, for what, and what a human still decides.",
+  "slots": [
+    {"name": "justification", "type": "string", "required": true,
+     "question": "why you need access", "evidence_source": "user"},
+    {"name": "system", "type": "string", "required": true,
+     "question": "the system name", "example": "payments-db", "evidence_source": "cmdb"},
+    {"name": "environment", "type": "enum", "required": true,
+     "question": "which environment", "enum": ["dev", "staging", "prod"]},
+    {"name": "access_level", "type": "enum", "required": true,
+     "question": "which level", "enum": ["read", "read_masked", "write"]},
+    {"name": "access_until", "type": "date", "required": true,
+     "question": "until when", "example": "2027-02-14"},
+    {"name": "employee_id", "type": "user", "required": true,
+     "question": "who needs it", "evidence_source": "hr"},
+    {"name": "line_manager", "type": "user", "required": true,
+     "question": "your line manager", "evidence_source": "hr"},
+    {"name": "mfa_required", "type": "enum", "required": false, "default": "yes",
+     "question": "is MFA required for this access", "enum": ["yes", "no"]}
+  ],
+  "agents": [
+    {"name": "policy", "purpose": "entitlements matrix and SoD",
+     "mandatory": true, "tools": ["policy.check"], "failure_mode": "escalate"},
+    {"name": "entitlement", "purpose": "what the person may already have",
+     "mandatory": true, "tools": ["hr.entitlements", "iam.current_grants"], "failure_mode": "escalate"},
+    {"name": "risk", "purpose": "system criticality and blast radius",
+     "mandatory": true, "tools": ["cmdb.system", "risk.score_system"], "failure_mode": "default_tier0"},
+    {"name": "duration", "purpose": "maximum permitted duration by environment",
+     "mandatory": true, "tools": ["iam.max_duration"], "failure_mode": "degrade"}
+  ],
+  "rules": {
+    "data_file": "app/domain/rules_data/it_access.json",
+    "max_duration_days": {"prod": 7, "staging": 30, "dev": 90},
+    "tier0_systems": ["payments-db", "auth-prod", "ledger"],
+    "blocking": ["training_expired", "requester_is_approver"]
+  },
+  "approvals": [
+    {"role": "manager", "when": "always", "sla_hours": 24},
+    {"role": "security", "when": "level==write || system in tier0_systems", "sla_hours": 8}
+  ],
+  "dossier_sections": ["request", "entitlement", "risk", "duration", "decision", "rollback"],
+  "documents": [],
+  "kpis": ["time_to_access_median", "standing_access_pct", "break_glass_count",
+           "denied_by_policy_pct", "approval_sla_breach", "cost_per_accepted"],
+  "retention_days": 365,
+  "locales": ["fr", "en", "ar"]
+}

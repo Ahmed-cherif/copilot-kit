@@ -1,0 +1,129 @@
+{
+  "id": "procurement",
+  "name": "Purchase request",
+  "version": "1.0.0",
+  "slots": [
+    {
+      "name": "purpose",
+      "type": "string",
+      "question": "what it is for"
+    },
+    {
+      "name": "vendor",
+      "type": "string",
+      "question": "the supplier"
+    },
+    {
+      "name": "amount",
+      "type": "money",
+      "question": "the amount",
+      "example": "12000 TND"
+    },
+    {
+      "name": "needed_by",
+      "type": "date",
+      "question": "when you need it"
+    },
+    {
+      "name": "cost_centre",
+      "type": "string",
+      "question": "cost centre"
+    },
+    {
+      "name": "requester",
+      "type": "user",
+      "question": "who is asking"
+    },
+    {
+      "name": "category",
+      "type": "enum",
+      "enum": [
+        "it",
+        "services",
+        "goods",
+        "consulting"
+      ],
+      "question": "the category"
+    },
+    {
+      "name": "three_quotes",
+      "type": "enum",
+      "required": false,
+      "default": "no",
+      "enum": [
+        "yes",
+        "no"
+      ]
+    }
+  ],
+  "agents": [
+    {
+      "name": "policy",
+      "purpose": "procurement thresholds",
+      "mandatory": true,
+      "tools": [
+        "policy.check"
+      ]
+    },
+    {
+      "name": "budget",
+      "purpose": "budget availability",
+      "mandatory": true,
+      "tools": [
+        "erp.cost_centre"
+      ]
+    },
+    {
+      "name": "vendor_risk",
+      "purpose": "KYB and sanctions",
+      "requires": [
+        "vendor"
+      ],
+      "weight": 1.0,
+      "tools": [
+        "risk.country"
+      ]
+    },
+    {
+      "name": "contract",
+      "purpose": "contract terms check",
+      "requires": [
+        "vendor"
+      ],
+      "weight": 0.8,
+      "tools": [
+        "docs.render"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "package": "travelops.intake",
+      "point": "intake"
+    },
+    {
+      "package": "travelops.mcp",
+      "point": "mcp"
+    },
+    {
+      "package": "travelops.spend",
+      "point": "spend"
+    }
+  ],
+  "approval_chain": [
+    {
+      "role": "manager"
+    },
+    {
+      "role": "finance",
+      "above_tnd": 5000
+    },
+    {
+      "role": "legal",
+      "above_tnd": 50000
+    }
+  ],
+  "defaults_disclosed": {
+    "three_quotes": "no"
+  }
+}
