@@ -9,7 +9,7 @@ Two densities of the same knowledge:
 |---|---|---|
 | **Agent-sized** | `.github/` rules, prompts, chat modes, `docs/agent-build/` knowledge base, runnable example, domain scaffold | ~460 KB |
 | **Full reference** | `MASTER-BUILD-BOOK.md` — 48 parts: every service file, schema, migration, policy pack, deployment manifest, test, KPI, commercial and assurance pack | 4.6 MB |
-| **Background** | `reference/` — 34 chapters on LangChain, LangSmith, security, OPA, A2A, cost and MCP | 900 KB |
+| **Background** | `00-…md` … `33-…md` — 34 chapters on LangChain, LangSmith, security, OPA, A2A, cost and MCP | 900 KB |
 
 Copilot reads the first layer automatically and the second on demand; you read the second only when the
 question is "why", not "what".
@@ -44,7 +44,7 @@ In VS Code with Copilot Chat:
 docs/agent-build/ ×7           invariants · instantiation · playbooks · code-map · operations · answers + INDEX
 examples/travelops-min/        runnable core — 84 tests, demo, 3 domain manifests
 skills/…/{scripts,assets}      new_domain.py + manifest / policy / golden templates
-reference/                     34 background chapters
+00-…md … 33-…md             34 background chapters (reference corpus)
 MASTER-BUILD-BOOK.md           the full build book
 ```
 

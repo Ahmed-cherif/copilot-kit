@@ -27,7 +27,7 @@ The core is domain-agnostic; a new case is a manifest + policy pack + rules data
 | `examples/travelops-min/` | the runnable core the rules refer to: 84 tests, demo | code changes |
 | `skills/governed-multi-agent-enterprise/` | scaffold script + templates for a new domain | new domain |
 | `MASTER-BUILD-BOOK.md` | full build book: every service, migration, policy pack, test and proof (4.6 MB) | deep reference only, by section |
-| `reference/` | 34 reference chapters (LangChain, LangSmith, security, OPA, A2A, cost, MCP) | when explaining a mechanism |
+| `00-…` to `33-…` root chapters | 34 reference chapters (LangChain, LangSmith, security, OPA, A2A, cost, MCP) | when explaining a mechanism |
 
 ## Workflow for any task
 

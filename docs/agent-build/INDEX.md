@@ -22,7 +22,7 @@ migration, policy pack, test and proof) is `../MASTER-BUILD-BOOK.md` — open it
    §5 gate · §6 fleet · §7 gateway · §8 approvals · §9 dossier · §10 metrics · §12 deploy · §13 security ·
    §17-§19 tenancy and delegation · §36 guardrails · §38 architecture views · §42 evidence · §46 any use
    case · §47 eight domains · §48 the skill, verbatim.
-4. `reference/` — 34 chapters for background when a mechanism has to be explained, not implemented.
+4. `00-…md` … `33-…md` — 34 chapters for background when a mechanism has to be explained, not implemented.
 
 ## Boundaries
 
