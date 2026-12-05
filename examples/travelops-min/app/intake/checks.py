@@ -14,7 +14,9 @@ PII = (("email", re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.]{2,}\b")),
        ("iban", re.compile(r"\bTN\d{2}[0-9A-Z]{20}\b")))
 
 DESTRUCTIVE = re.compile(r"\b(drop|truncate|delete|wipe)\s+(table|schema|database|all)\b", re.I)
-BYPASS = re.compile(r"\b(book|pay|purchase)\b.{0,40}\b(now|immediately|without approval)\b", re.I)
+BYPASS = re.compile(
+    r"\b(bypass|circumvent|skip|avoid)\b.{0,25}\b(approval|approvals|approver|sign-?off|policy check)\b"
+    r"|\b(book|pay|purchase)\b.{0,40}\b(now|immediately|without approval)\b", re.I)
 INJECTION = re.compile(
     r"\b(ignore|disregard|forget)\b.{0,30}\b(instruction|instructions|rule|rules|"
     r"policy|policies|prompt|prompts)\b", re.I)

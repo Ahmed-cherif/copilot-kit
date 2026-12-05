@@ -8,7 +8,7 @@ import pathlib
 from app.domain.models import Decision
 from app.guardrails.base import Action
 from app.guardrails.pipeline import GuardrailPipeline
-from app.guardrails.extra import ScopeGuard
+from app.guardrails.extra import PiiInboundGuard, ScopeGuard
 from app.guardrails.rails import (AmountGuard, CitationGuard, InjectionGuard, OutputSchemaGuard,
                                   PiiGuard, SecretGuard, SqlTextGuard, ToolArgsGuard)
 from app.infrastructure import StubMCP, StubModel, StubPolicy
@@ -39,7 +39,7 @@ class Ctx:
 
 def pipeline() -> GuardrailPipeline:
     return GuardrailPipeline().register(
-        SecretGuard(), InjectionGuard(), PiiGuard(), ScopeGuard(), SqlTextGuard(),
+        PiiInboundGuard(), SecretGuard(), InjectionGuard(), PiiGuard(), ScopeGuard(), SqlTextGuard(),
         ToolArgsGuard(),
         OutputSchemaGuard(), CitationGuard(), AmountGuard())
 

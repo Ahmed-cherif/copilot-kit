@@ -10,7 +10,7 @@ procurement, claims, onboarding, vendor onboarding, contract review and logistic
 §7 gateway, §8 approvals, §13 security, §42 evidence, §46 domain-agnostic core, §47 domain playbooks,
 §48 the skill. Open the section, never the whole file (4.6 MB).
 Topic docs: `docs/agent-build/*.md` — invariants, instantiation, domain-playbooks, code-map, operations,
-enterprise-answers. Runnable example: `examples/travelops-min/` (84 tests,
+enterprise-answers. Runnable example: `examples/travelops-min/` (103 tests (84 core + 19 golden),
 `python -m demo.run "from Tunis to Paris 10-12 Feb 2027 for the STEG meeting, CC-4410, max 2500 TND"`).
 Domain scaffolding: `skills/governed-multi-agent-enterprise/scripts/new_domain.py`.
 Keep this file under ~6 KB: it is loaded on every request, so depth belongs in `docs/agent-build/`.
@@ -80,7 +80,7 @@ cost or latency claim. Report gaps as a table: invariant → evidence found → 
 
 ## Definition of done for any change
 
-1. `pytest -q` green (84+ tests) and the demo command still prints a coherent dossier.
+1. `pytest -q` → 103 passed core + 19 golden)) and the demo command still prints a coherent dossier.
 2. New/changed decision path covered by a corpus case or golden case.
 3. No invariant weakened; if a design cannot meet one, say so explicitly instead of coding around it.
 4. Update `docs/agent-build/*.md` when a mechanism changes, and the corresponding book section.

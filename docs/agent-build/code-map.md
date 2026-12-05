@@ -1,6 +1,6 @@
 # Code map — what each module must contain
 
-The runnable core is `travelops-min/` (84 tests, ~2.9 s). The full production tree adds API, workers,
+The runnable core is `examples/travelops-min/` — 84 core tests + 19 golden tests, ~0.5 s. The full production tree adds API, workers,
 UI and deployment; this map is the minimum that makes the invariants real.
 
 ```

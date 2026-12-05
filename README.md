@@ -42,7 +42,7 @@ In VS Code with Copilot Chat:
   prompts/ ×4                  new-domain · review-agent-app · gate-verdict · security-corpus
   chatmodes/ ×2                architect · reviewer
 docs/agent-build/ ×7           invariants · instantiation · playbooks · code-map · operations · answers + INDEX
-examples/travelops-min/        runnable core — 84 tests, demo, 3 domain manifests
+examples/travelops-min/        runnable core — 103 tests (84 core + 19 golden), demo, 3 domain manifests
 skills/…/{scripts,assets}      new_domain.py + manifest / policy / golden templates
 00-…md … 33-…md             34 background chapters (reference corpus)
 MASTER-BUILD-BOOK.md           the full build book
@@ -66,7 +66,7 @@ requests wrongly refused).
 ```bash
 cd examples/travelops-min
 pip install -r requirements.txt
-pytest -q                                    # 84 passed
+pytest -q                                    # 103 passed
 python -m demo.run "from Tunis to Paris 10-12 Feb 2027 for the STEG meeting, CC-4410, max 2500 TND"
 ```
 

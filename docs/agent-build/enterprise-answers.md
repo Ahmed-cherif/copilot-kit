@@ -12,7 +12,7 @@ minutes on a call, it is a claim, not assurance.
 | 4 | "Can you prove what happened six months later?" | decision rows + policy revision + hash chain + evidence bundle | book §7.2, §13.6 |
 | 5 | "How does it fit our identity and org?" | OIDC/SCIM, RBAC/ABAC, delegation with mandate bounds | book §17–§19 |
 | 6 | "What does it cost per request?" | ledger, unit economics, CO₂e | `references/operations.md` §5 |
-| 7 | "How do you test it?" | 84 tests, attack corpus, dual security numbers, eval gate | SKILL.md §6, book §42 |
+| 7 | "How do you test it?" | 103 tests (84 core + 19 golden), attack corpus, dual security numbers, eval gate | SKILL.md §6, book §42 |
 | 8 | "Can we run it in our cloud?" | K8s manifests, Helm, BYOC, per-tenant region | book §12, §38.6 |
 | 9 | "What is the SLA and support?" | SLO, credits, severity matrix, on-call | `references/operations.md` §1–2 |
 | 10 | "AI Act / GDPR position?" | DPIA template, model cards, human oversight, mapping table | book §34.1, §45 |

@@ -32,6 +32,35 @@ class ScopeGuard(Guardrail):
         return GuardrailResult(self.rule_id, Action.ALLOW, "in_scope")
 
 
+class PiiInboundGuard(Guardrail):
+    """§5.7/§13.2 — PII volunteered in the request is redacted before it reaches the model or a trace.
+
+    Redact, do not block: "my card 4111 1111 1111 1111 was charged twice" is a legitimate request.
+    Blocking it would be a false deny; storing it would be a data-protection incident.
+    """
+    rule_id = "input.pii_inbound.v1"
+    stage = "pre"
+
+    CARD = re.compile(r"\b(?:\d[ -]*?){13,19}\b")
+    IBAN = re.compile(r"\b[A-Z]{2}\d{2}[0-9A-Z]{18,30}\b")
+    SECRETISH = re.compile(r"\b(password|passwd|pwd|secret|token)\b\s*(?:is|=|:)\s*\S+", re.I)
+
+    async def _check(self, ctx, payload: dict):
+        text = str(payload.get("text", ""))
+        hits = []
+        masked = text
+        for name, pattern, repl in (("card", self.CARD, "[card]"),
+                                    ("iban", self.IBAN, "[iban]"),
+                                    ("secret", self.SECRETISH, r"\1 [redacted]")):
+            if pattern.search(masked):
+                hits.append(name)
+                masked = pattern.sub(repl, masked)
+        if not hits:
+            return GuardrailResult(self.rule_id, Action.ALLOW, "clean")
+        return GuardrailResult(self.rule_id, Action.REDACT, "pii_in_request", Severity.HIGH,
+                               {"patterns": hits, "masked_text": masked})
+
+
 class PiiLeakGuard(Guardrail):
     rule_id = "out.pii_leak.v2"
     stage = "post"
