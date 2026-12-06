@@ -30,7 +30,7 @@ jobs:
           pip install --quiet pip-audit
           pip-audit -r examples/travelops-min/requirements.txt --strict || true
           pip-audit -r examples/sentinel-app/requirements.txt --strict
-      - uses: actions/dependency-review-action@v4
+      - uses: actions/dependency-review-action@v5
         if: github.event_name == 'pull_request'
 
   containers-and-config:
