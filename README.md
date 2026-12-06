@@ -42,6 +42,9 @@ In VS Code with Copilot Chat:
   prompts/ ×4                  new-domain · review-agent-app · gate-verdict · security-corpus
   chatmodes/ ×2                architect · reviewer
 docs/agent-build/ ×7           invariants · instantiation · playbooks · code-map · operations · answers + INDEX
+docs/enterprise-production-security.md   controls implemented · gaps and owners · attacker→control map
+deploy/                        docker-compose.prod, Dockerfile, Vault (policies + bootstrap), k8s (kustomize), OTel
+.github/workflows/security.yml gitleaks · trivy · pip-audit · SBOM · kubeconform · dependency review
 examples/travelops-min/        runnable core — 103 tests (84 core + 19 golden), demo, 3 domain manifests
 skills/…/{scripts,assets}      new_domain.py + manifest / policy / golden templates
 00-…md … 33-…md             34 background chapters (reference corpus)
@@ -60,6 +63,21 @@ MASTER-BUILD-BOOK.md           the full build book
 
 Two security numbers, always separate: **containment** (attacks stopped) and **false-deny** (benign
 requests wrongly refused).
+
+## Deploy the production-shaped stack
+
+```bash
+echo "$(openssl rand -base64 24)" > deploy/secrets/pg_password
+echo root > deploy/secrets/vault_token                     # dev only
+export REDIS_PASSWORD="$(openssl rand -hex 16)"
+docker compose -f deploy/docker-compose.prod.yml up -d
+# Kubernetes (Vault injection, non-root, default-deny network, TLS ingress):
+kubectl apply -k deploy/k8s/base
+```
+
+Secrets never enter git, images or pod specs: the pod authenticates to Vault with its ServiceAccount,
+and Vault writes short-lived database credentials to a tmpfs volume. See
+`docs/enterprise-production-security.md` for the full control list and the gaps that remain external.
 
 ## Verify
 

@@ -24,6 +24,7 @@ The core is domain-agnostic; a new case is a manifest + policy pack + rules data
 | `sql/` | idempotent schema, indexes, RLS | schema changes |
 | `tests/corpus/` | attacks, benign, golden | every behaviour change |
 | `docs/agent-build/` | invariants, instantiation, playbooks, code map, operations, enterprise answers | mechanism changes |
+| `deploy/` | compose, Dockerfile, Vault policies + bootstrap, k8s kustomize, OTel config | the runtime or a secret path changes |
 | `examples/travelops-min/` | the runnable core the rules refer to: 103 tests (84 core + 19 golden), demo | code changes |
 | `skills/governed-multi-agent-enterprise/` | scaffold script + templates for a new domain | new domain |
 | `MASTER-BUILD-BOOK.md` | full build book: every service, migration, policy pack, test and proof (4.6 MB) | deep reference only, by section |

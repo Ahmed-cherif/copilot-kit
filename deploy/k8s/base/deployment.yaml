@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: travelops-api
+  namespace: travelops
+  labels: { app: travelops-api }
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels: { app: travelops-api }
+  template:
+    metadata:
+      labels: { app: travelops-api }
+      annotations:
+        # Vault Agent Injector: secrets land in memory (tmpfs), never in etcd or an env var of the pod spec
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "travelops-app"
+        vault.hashicorp.com/agent-inject-secret-app.env: "secret/data/travelops/app"
+        vault.hashicorp.com/agent-inject-template-app.env: |
+          {{- with secret "secret/data/travelops/app" -}}
+          {{ range $k, $v := .Data.data }}{{ $k }}={{ $v }}
+          {{ end }}{{- end -}}
+        vault.hashicorp.com/agent-inject-secret-db.env: "database/creds/travelops-app"
+        vault.hashicorp.com/agent-inject-template-db.env: |
+          {{- with secret "database/creds/travelops-app" -}}
+          DATABASE_USER={{ .Data.username }}
+          DATABASE_PASSWORD={{ .Data.password }}
+          {{- end -}}
+        vault.hashicorp.com/agent-pre-populate-only: "true"
+        vault.hashicorp.com/secret-volume-path: "/vault/secrets"
+    spec:
+      serviceAccountName: travelops-api
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: { matchLabels: { app: travelops-api } }
+      containers:
+        - name: api
+          image: ghcr.io/ahmed-cherif/travelops-api:1.0.0   # pin by digest in production
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: http, containerPort: 8080 }]
+          envFrom:
+            - configMapRef: { name: travelops-config }
+          env:
+            - name: VAULT_ADDR
+              value: "https://vault.travelops.svc:8200"
+          resources:
+            requests: { cpu: 250m, memory: 384Mi }
+            limits:   { cpu: "1",  memory: 768Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: vault-secrets, mountPath: /vault/secrets, readOnly: true }
+          startupProbe:
+            httpGet: { path: /healthz, port: http }
+            failureThreshold: 30
+            periodSeconds: 2
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+            failureThreshold: 3
+          lifecycle:
+            preStop: { exec: { command: ["sleep", "10"] } }
+      volumes:
+        - name: tmp
+          emptyDir: { medium: Memory, sizeLimit: 64Mi }
+        - name: vault-secrets
+          emptyDir: { medium: Memory, sizeLimit: 1Mi }
+      terminationGracePeriodSeconds: 40

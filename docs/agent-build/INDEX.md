@@ -11,6 +11,7 @@ migration, policy pack, test and proof) is `../MASTER-BUILD-BOOK.md` — open it
 | `code-map.md` | you are writing or moving code: module contracts and allowed I/O | 5.0 KB |
 | `operations.md` | SLO, severity, incident template, runbooks, performance and capacity budgets | 5.3 KB |
 | `enterprise-answers.md` | a buyer, DPO or security reviewer asked a question | 4.1 KB |
+| `../enterprise-production-security.md` | controls implemented, gaps, attacker→control map, secrets operations | 9 KB |
 | `../../.github/copilot-instructions.md` | always — the invariants and the gate ladder | 6 KB |
 | `../../skills/governed-multi-agent-enterprise/SKILL.md` | you want the portable skill form of all of this | 17 KB |
 

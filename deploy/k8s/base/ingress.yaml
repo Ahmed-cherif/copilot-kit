@@ -1,0 +1,30 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: travelops-api
+  namespace: travelops
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "2m"
+    nginx.ingress.kubernetes.io/limit-rps: "40"
+    nginx.ingress.kubernetes.io/limit-burst-multiplier: "3"
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"        # WAF when the controller ships OWASP CRS
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "X-Frame-Options: DENY";
+      more_set_headers "Referrer-Policy: no-referrer";
+      more_set_headers "Strict-Transport-Security: max-age=31536000; includeSubDomains";
+      more_set_headers "Content-Security-Policy: default-src 'none'; frame-ancestors 'none'";
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [api.travelops.example]
+      secretName: travelops-tls
+  rules:
+    - host: api.travelops.example
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: travelops-api, port: { number: 80 } } }
