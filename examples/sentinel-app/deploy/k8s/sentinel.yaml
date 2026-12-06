@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentinel-edge
+  namespace: sentinel
+  labels: {app: sentinel-edge}
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  selector: {matchLabels: {app: sentinel-edge}}
+  template:
+    metadata: {labels: {app: sentinel-edge}}
+    spec:
+      securityContext: {runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: edge
+          image: registry.example/sentinel-edge:1.0.0
+          ports: [{containerPort: 8080}]
+          envFrom: [{secretRef: {name: sentinel-runtime}}]
+          env:
+            - {name: LANGSMITH_TRACING, value: "true"}
+            - {name: LANGSMITH_PROJECT, value: "sentinel-prod"}
+            - {name: OPA_URL, value: "http://opa.sentinel.svc:8181"}
+          resources:
+            requests: {cpu: "250m", memory: "512Mi"}
+            limits: {cpu: "2", memory: "2Gi"}
+          readinessProbe: {httpGet: {path: /health/ready, port: 8080}, periodSeconds: 5}
+          livenessProbe: {httpGet: {path: /health/live, port: 8080}, periodSeconds: 10}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: sentinel-edge, namespace: sentinel}
+spec:
+  minAvailable: 2
+  selector: {matchLabels: {app: sentinel-edge}}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: sentinel-workers, namespace: sentinel}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: sentinel-workers}
+  minReplicas: 2
+  maxReplicas: 40
+  metrics:
+    - type: Resource
+      resource: {name: cpu, target: {type: Utilization, averageUtilization: 65}}
+    - type: External
+      external:
+        metric: {name: queue_depth_intake}
+        target: {type: AverageValue, averageValue: "20"}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: sentinel-edge, namespace: sentinel}
+spec:
+  selector: {app: sentinel-edge}
+  ports: [{name: http, port: 80, targetPort: 8080}]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sentinel
+  namespace: sentinel
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "75"
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [sentinel.example.com]
+      secretName: sentinel-tls
+  rules:
+    - host: sentinel.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: sentinel-edge, port: {number: 80}}}

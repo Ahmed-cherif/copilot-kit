@@ -21,7 +21,7 @@ services:
     secrets: [pg_password]
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ../sql/schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
+      - ../examples/sentinel-app/sql/schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U travelops -d travelops"]
       interval: 10s
@@ -46,8 +46,7 @@ services:
     <<: *hardening
     command: ["run", "--server", "--addr=0.0.0.0:8181", "--log-level=info", "/policy"]
     volumes:
-      - ../policy:/policy:ro
-      - ../policy/bundle:/bundle:ro
+      - ../examples/sentinel-app/policy:/policy:ro
     healthcheck:
       test: ["CMD", "/opa", "eval", "true"]
       interval: 15s
@@ -72,7 +71,7 @@ services:
     networks: [app]
 
   api:
-    build: { context: .., dockerfile: deploy/Dockerfile }
+    build: { context: ../examples/sentinel-app, dockerfile: ../../deploy/Dockerfile }
     <<: *hardening
     depends_on:
       postgres: { condition: service_healthy }
@@ -91,7 +90,7 @@ services:
     ports: ["8080:8080"]
     networks: [app, db, cache]
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2).status==200 else 1)"]
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/health/ready', timeout=2).status==200 else 1)"]
       interval: 15s
       timeout: 3s
       retries: 5

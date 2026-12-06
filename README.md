@@ -72,7 +72,7 @@ echo root > deploy/secrets/vault_token                     # dev only
 export REDIS_PASSWORD="$(openssl rand -hex 16)"
 docker compose -f deploy/docker-compose.prod.yml up -d
 # Kubernetes (Vault injection, non-root, default-deny network, TLS ingress):
-kubectl apply -k deploy/k8s/base
+kubectl apply -k deploy/k8s/base          # probes hit /health/live and /health/ready
 ```
 
 Secrets never enter git, images or pod specs: the pod authenticates to Vault with its ServiceAccount,

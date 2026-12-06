@@ -26,6 +26,8 @@ Read with: `docs/agent-build/invariants.md` (the seven rules), `SECURITY.md` (ho
 | **Tenant isolation** | tenant from token only, RLS, per-tenant keys and quotas | `docs/agent-build/code-map.md`, `examples/sentinel-app/app/platform/` |
 | **Audit trail** | decision rows with reason, policy revision, input hash, approver identity | `docs/agent-build/operations.md` §2 |
 | **Two security numbers** | containment (attacks) and false-deny (benign), printed by CI | `examples/travelops-min/tests/test_golden.py` |
+| **Signed images + admission control** | cosign keyless signing in `release.yml`; Kyverno enforces *signature*, *digest pinning* and *non-root/read-only* before a pod is admitted | `.github/workflows/release.yml`, `deploy/k8s/policies/kyverno-require-signed-images.yaml` |
+| **DR drill that produces evidence** | restore base backup + WAL into a scratch namespace, check row counts and the audit hash chain, fire a real request, emit a sign-off report with measured RTO | `deploy/dr/restore-drill.sh` |
 
 ## 2. What is missing — and whose job it is
 
@@ -35,10 +37,10 @@ Read with: `docs/agent-build/invariants.md` (the seven rules), `SECURITY.md` (ho
 | 2 | **SOC 2 Type II / ISO 27001 certification** | an audit over 6–12 months of operation | Critical (procurement) | governance |
 | 3 | **WAF + DDoS at the edge** | provided by the cloud/CDN; annotations exist, rules do not | High | platform |
 | 4 | **KMS/HSM root of trust, seal keys, key ceremony** | requires an HSM (CloudHSM/KMS) and a documented ceremony; the repo only defines rotation | High | security |
-| 5 | **SIEM ingestion + retention** | OTel export is configured; where logs land is infrastructure | High | platform |
-| 6 | **Real DR drill report (RPO/RTO measured)** | the runbook exists; the drill needs a live cluster | High | platform |
-| 7 | **Branch protection, required reviews, signed commits** | repository settings, not files | Medium | repo admin |
-| 8 | **Image signing (cosign) + admission policy** | needs an OCI registry and a policy controller (Kyverno/Gatekeeper) | Medium | platform |
+| 5 | **SIEM ingestion + retention** | OTel export is configured; where logs land and how long they live is infrastructure | High | platform |
+| 6 | **A dated DR drill result** | the script and report format exist; only a live run produces the signed numbers | High | platform |
+| 7 | **Branch protection on every repo, signed commits** | applied by API on `copilot-kit`; other repos and commit signing are settings | Medium | repo admin |
+| 8 | **Kyverno/Gatekeeper installed in the cluster** | policies are written; the controller must be deployed | Medium | platform |
 | 9 | **Data residency proof per tenant region** | architecture and pointers exist; the deployment must be provisioned per region | Medium | platform |
 | 10 | **Bug bounty / private disclosure programme** | process and budget, not code | Medium | security |
 | 11 | **Fairness/red-team results on the real corpus** | the harness exists; the run needs real traffic | Medium | AI + QA |

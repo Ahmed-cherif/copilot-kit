@@ -1,0 +1,71 @@
+# Admission control: only images signed by our CI (cosign keyless, OIDC-bound) may run in the namespace.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: travelops-require-signed
+  annotations:
+    policies.kyverno.io/title: Require signed images
+    policies.kyverno.io/category: Supply Chain
+    policies.kyverno.io/severity: high
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+    - name: verify-cosign-signature
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [travelops]
+      verifyImages:
+        - imageReferences: ["ghcr.io/ahmed-cherif/*"]
+          attestors:
+            - entries:
+                - keyless:
+                    subject: "https://github.com/Ahmed-cherif/copilot-kit/.github/workflows/release.yml@refs/heads/main"
+                    issuer: "https://token.actions.githubusercontent.com"
+          mutateDigest: true
+          verifyDigest: true
+          required: true
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: travelops-no-floating-tags
+spec:
+  validationFailureAction: Enforce
+  rules:
+    - name: disallow-latest-and-mutable-tags
+      match:
+        any:
+          - resources: { kinds: [Pod], namespaces: [travelops] }
+      validate:
+        message: "Pin the image by digest (image@sha256:…); floating tags are not deployable."
+        pattern:
+          spec:
+            containers:
+              - image: "*@sha256:*"
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: travelops-pod-baseline
+spec:
+  validationFailureAction: Enforce
+  rules:
+    - name: require-nonroot-readonly
+      match:
+        any:
+          - resources: { kinds: [Pod], namespaces: [travelops] }
+      validate:
+        message: "runAsNonRoot, readOnlyRootFilesystem and dropped capabilities are mandatory."
+        pattern:
+          spec:
+            securityContext:
+              runAsNonRoot: true
+            containers:
+              - securityContext:
+                  readOnlyRootFilesystem: true
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop: ["ALL"]

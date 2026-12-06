@@ -67,15 +67,15 @@ spec:
             - { name: tmp, mountPath: /tmp }
             - { name: vault-secrets, mountPath: /vault/secrets, readOnly: true }
           startupProbe:
-            httpGet: { path: /healthz, port: http }
+            httpGet: { path: /health/live, port: http }
             failureThreshold: 30
             periodSeconds: 2
           readinessProbe:
-            httpGet: { path: /readyz, port: http }
+            httpGet: { path: /health/ready, port: http }
             periodSeconds: 5
             failureThreshold: 3
           livenessProbe:
-            httpGet: { path: /healthz, port: http }
+            httpGet: { path: /health/live, port: http }
             periodSeconds: 10
             failureThreshold: 3
           lifecycle:
