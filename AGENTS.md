@@ -24,6 +24,8 @@ The core is domain-agnostic; a new case is a manifest + policy pack + rules data
 | `sql/` | idempotent schema, indexes, RLS | schema changes |
 | `tests/corpus/` | attacks, benign, golden | every behaviour change |
 | `docs/agent-build/` | invariants, instantiation, playbooks, code map, operations, enterprise answers | mechanism changes |
+| `docs/system-design/` | backend layering, DB schema + RLS, frontend, diagrams, OpenAPI, ADRs | a layer contract changes |
+| `examples/web/` | reference web client against the real API | the UI contract changes |
 | `deploy/` | compose, Dockerfile, Vault policies + bootstrap, k8s kustomize, OTel config | the runtime or a secret path changes |
 | `examples/travelops-min/` | the runnable core the rules refer to: 103 tests (84 core + 19 golden), demo | code changes |
 | `skills/governed-multi-agent-enterprise/` | scaffold script + templates for a new domain | new domain |

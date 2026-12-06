@@ -1,0 +1,198 @@
+openapi: 3.1.0
+info:
+  title: TravelOps / Sentinel API
+  version: "1.0.0"
+  description: Free text → governed decision → approved dossier. Tenant and roles come from the bearer token.
+servers:
+  - url: https://api.travelops.example/api/v1
+security:
+  - bearerAuth: []
+paths:
+  /requests:
+    post:
+      summary: Submit a free-text request
+      parameters:
+        - { name: Idempotency-Key, in: header, required: false, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text, client_request_id]
+              properties:
+                text: { type: string, minLength: 1, maxLength: 4000 }
+                client_request_id: { type: string, maxLength: 64 }
+                lang: { type: string, enum: [fr, en, ar], default: en }
+      responses:
+        "201":
+          description: Decision (accept | clarify | reject | escalate)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Decision" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/GateRejected" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/EngineDown" }
+  /requests/{request_id}:
+    get:
+      summary: Request, derivation, branches, dossier, approvals
+      parameters:
+        - { name: request_id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Request detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequestDetail" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /requests/{request_id}/answer:
+    post:
+      summary: Answer the grouped clarification question once
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: { type: string }
+      responses:
+        "200": { description: Next state }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /requests/{request_id}/approve:
+    post:
+      summary: Approve or reject (role-checked by policy)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [approve, reject] }
+                reason: { type: string, maxLength: 500 }
+      responses:
+        "200": { description: Approval recorded, execution resumed }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /executions/{execution_id}/events:
+    get:
+      summary: Server-sent events, replayable with ?since=
+      parameters:
+        - { name: execution_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: since, in: query, schema: { type: integer, default: 0 } }
+      responses:
+        "200":
+          description: text/event-stream of execution events
+          content: { text/event-stream: { schema: { type: string } } }
+  /admin/kpis:
+    get:
+      summary: Tenant KPIs (12 metrics)
+      responses:
+        "200":
+          description: KPI map
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /admin/command:
+    post:
+      summary: Natural-language admin question → guarded, tenant-scoped SQL → rows
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [text], properties: { text: { type: string } } }
+      responses:
+        "200": { description: Answer rows plus the metric used }
+        "422": { $ref: "#/components/responses/GateRejected" }
+  /health/live:
+    get: { summary: Liveness, responses: { "200": { description: ok } } }
+  /health/ready:
+    get: { summary: Readiness (model, policy, db), responses: { "200": { description: ready } } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    Decision:
+      type: object
+      required: [request_id, decision, completeness]
+      properties:
+        request_id: { type: string, format: uuid }
+        decision: { type: string, enum: [accept, clarify, reject, escalate] }
+        completeness: { type: number, minimum: 0, maximum: 1 }
+        reasons: { type: array, items: { type: string } }
+        question:
+          type: object
+          properties:
+            fields: { type: array, items: { type: object, additionalProperties: true } }
+            defaults_disclosed: { type: array, items: { type: object, additionalProperties: true } }
+        reason_code: { type: string }
+        fix_hint: { type: string }
+    RequestDetail:
+      type: object
+      properties:
+        request_id: { type: string, format: uuid }
+        status: { type: string }
+        derived: { type: object, additionalProperties: true }
+        branches:
+          type: array
+          items:
+            type: object
+            properties:
+              agent: { type: string }
+              status: { type: string, enum: [ok, degraded, error] }
+              latency_ms: { type: integer }
+              cost_usd: { type: number }
+        dossier:
+          type: array
+          items:
+            type: object
+            properties:
+              section: { type: string }
+              label: { type: string }
+              value: { type: string }
+              citation: { type: object, additionalProperties: true }
+        approvals:
+          type: array
+          items: { type: object, additionalProperties: true }
+        execution: { type: object, additionalProperties: true }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            request_id: { type: string }
+            fix_hint: { type: string }
+  responses:
+    Invalid:
+      description: Schema violation
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Unauthenticated:
+      description: Missing or expired token
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Forbidden:
+      description: Tenant scope or role capability
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    NotFound:
+      description: Unknown identifier
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Conflict:
+      description: Idempotency clash
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    GateRejected:
+      description: Gate refused the request
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    RateLimited:
+      description: Per-tenant rate limit exceeded
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    EngineDown:
+      description: Policy or database unavailable, failed closed
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }

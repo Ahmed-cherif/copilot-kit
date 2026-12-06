@@ -43,6 +43,8 @@ In VS Code with Copilot Chat:
   chatmodes/ ×2                architect · reviewer
 docs/agent-build/ ×7           invariants · instantiation · playbooks · code-map · operations · answers + INDEX
 docs/enterprise-production-security.md   controls implemented · gaps and owners · attacker→control map
+docs/system-design/            backend · database · frontend · 8 Mermaid diagrams · API contract (OpenAPI) · ADR log
+examples/web/index.html        working web client (intake → question → dossier → approve), fr/en/ar RTL
 deploy/                        docker-compose.prod, Dockerfile, Vault (policies + bootstrap), k8s (kustomize), OTel
 .github/workflows/security.yml gitleaks · trivy · pip-audit · SBOM · kubeconform · dependency review
 examples/travelops-min/        runnable core — 103 tests (84 core + 19 golden), demo, 3 domain manifests
